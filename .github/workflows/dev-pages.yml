@@ -28,8 +28,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
 
       # Optional. Without these the dev app still opens, but sync and invite lookup stay off.
@@ -38,7 +36,16 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          touch local.properties
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          : > local.properties
+          if [ -n "$sdk" ]; then
+            printf 'sdk.dir=%s\n' "$sdk" >> local.properties
+            manager=$(echo "$sdk"/cmdline-tools/*/bin/sdkmanager | awk '{print $1}')
+            if [ -x "$manager" ]; then
+              yes | "$manager" --licenses >/dev/null || true
+              "$manager" "platforms;android-37"
+            fi
+          fi
           if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
             printf 'supabase.url=%s\nsupabase.anonKey=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" >> local.properties
           fi
@@ -48,6 +55,7 @@ jobs:
           ./gradlew :composeApp:wasmJsBrowserDistribution
           --no-daemon --stacktrace
           -Dorg.gradle.jvmargs=-Xmx2g
+          -Dkotlin.daemon.jvmargs=-Xmx1536m
           -Dorg.gradle.workers.max=2
 
       - name: Publish docs/dev on main
