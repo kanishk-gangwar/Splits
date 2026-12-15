@@ -43,7 +43,6 @@ jobs:
             manager=$(echo "$sdk"/cmdline-tools/*/bin/sdkmanager | awk '{print $1}')
             if [ -x "$manager" ]; then
               yes | "$manager" --licenses >/dev/null || true
-              "$manager" "platforms;android-37"
             fi
           fi
           if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
