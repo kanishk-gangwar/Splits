@@ -1,0 +1,90 @@
+# Builds this branch's web app and publishes it to docs/dev on main.
+# GitHub Pages serves main/docs, so the dev app appears at /dev/ and /app/ is left alone.
+name: Dev site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/iphone-web-ui]
+
+concurrency:
+  group: dev-pages
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Optional. Without these the dev app still opens, but sync and invite lookup stay off.
+      - name: Configure server
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          touch local.properties
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            printf 'supabase.url=%s\nsupabase.anonKey=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" >> local.properties
+          fi
+
+      - name: Build web app
+        run: >
+          ./gradlew :composeApp:wasmJsBrowserDistribution
+          --no-daemon --stacktrace
+          -Dorg.gradle.jvmargs=-Xmx2g
+          -Dorg.gradle.workers.max=2
+
+      - name: Publish docs/dev on main
+        run: |
+          set -euo pipefail
+          src=composeApp/build/dist/wasmJs/productionExecutable
+          stage=$(mktemp -d)
+          cp -a "$src"/. "$stage"/
+          find "$stage" -name '*.map' -delete
+          find "$stage" -name '*.LICENSE.txt' -delete
+          python3 - "$stage" <<'PY'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          bridge = (root / "sqlite-bridge.js").read_text()
+          swapped = bridge.replace("var DB_NAME = 'splits';", "var DB_NAME = 'splits-dev';", 1)
+          if swapped == bridge:
+              raise SystemExit("sqlite-bridge.js has no splits database name to isolate")
+          (root / "sqlite-bridge.js").write_text(swapped)
+          sw = (root / "sw.js").read_text()
+          sw2 = sw.replace("var CACHE = 'splits-shell-v2';", "var CACHE = 'splits-dev-v1';", 1)
+          if sw2 == sw:
+              raise SystemExit("sw.js has no cache name to isolate")
+          (root / "sw.js").write_text(sw2)
+          index = root / "index.html"
+          index.write_text(index.read_text().replace("<title>Splits</title>", "<title>Splits dev</title>", 1))
+          PY
+          git fetch origin main
+          git checkout main
+          rm -rf docs/dev
+          mkdir -p docs/dev
+          cp -a "$stage"/. docs/dev/
+          git add docs/dev
+          if git diff --cached --quiet; then
+            echo "Dev site already matches this build."
+            exit 0
+          fi
+          git -c user.email="github-actions[bot]@users.noreply.github.com" \
+              -c user.name="github-actions[bot]" \
+              commit -m "Publish the dev web app from ${GITHUB_SHA::7}."
+          git push origin main
