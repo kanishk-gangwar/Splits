@@ -47,7 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.model.Expense
 import com.kanishk.splits.model.MemberMonthInsight
@@ -78,7 +78,7 @@ fun GroupInsightsScreen(
     onBack: () -> Unit,
 ) {
     val repository = LocalRepository.current
-    val detail by repository.observeGroupDetail(groupId).collectAsStateWithLifecycle(null)
+    val detail by repository.observeGroupDetail(groupId).collectAsStateInApp(null)
     val currentMonth = remember { todayMonthYear() }
     var selected by remember(groupId) { mutableStateOf(currentMonth) }
     var showPicker by remember { mutableStateOf(false) }

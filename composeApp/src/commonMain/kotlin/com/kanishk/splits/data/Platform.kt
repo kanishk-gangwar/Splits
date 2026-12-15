@@ -46,3 +46,9 @@ expect fun appVersionName(): String
  * can be derived from output already seen — neither is acceptable for a bearer secret.
  */
 expect fun secureRandomBytes(count: Int): ByteArray
+
+/**
+ * True for the Wasm browser build. Pull-to-refresh and some scroll layouts need different
+ * treatment there because infinite max constraints crash Skia above 16777215.
+ */
+expect val isComposeWeb: Boolean

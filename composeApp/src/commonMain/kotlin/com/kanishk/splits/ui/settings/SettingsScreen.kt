@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.APP_DOWNLOAD_URL
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.data.appVersionName
@@ -56,10 +56,10 @@ fun SettingsScreen(onBack: () -> Unit) {
     val repository = LocalRepository.current
     val scope = rememberCoroutineScope()
 
-    val savedName by repository.observeDisplayName().collectAsStateWithLifecycle("")
-    val themePref by repository.observeThemeMode().collectAsStateWithLifecycle("system")
-    val hiddenGroups by repository.observeHiddenGroups().collectAsStateWithLifecycle(emptyList())
-    val notificationsOn by repository.observeNotificationsEnabled().collectAsStateWithLifecycle(true)
+    val savedName by repository.observeDisplayName().collectAsStateInApp("")
+    val themePref by repository.observeThemeMode().collectAsStateInApp("system")
+    val hiddenGroups by repository.observeHiddenGroups().collectAsStateInApp(emptyList())
+    val notificationsOn by repository.observeNotificationsEnabled().collectAsStateInApp(true)
 
     var nameField by remember { mutableStateOf<String?>(null) }
     val displayedName = nameField ?: savedName

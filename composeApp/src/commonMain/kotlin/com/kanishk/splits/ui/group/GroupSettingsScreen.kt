@@ -51,7 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.LocalSyncEngine
 import com.kanishk.splits.model.GroupDetail
@@ -76,7 +76,7 @@ fun GroupSettingsScreen(
     val repository = LocalRepository.current
     val syncEngine = LocalSyncEngine.current
     val scope = rememberCoroutineScope()
-    val detail by repository.observeGroupDetail(groupId).collectAsStateWithLifecycle(null)
+    val detail by repository.observeGroupDetail(groupId).collectAsStateInApp(null)
 
     var showInvite by remember { mutableStateOf(false) }
     var showIdentityPicker by remember { mutableStateOf(false) }

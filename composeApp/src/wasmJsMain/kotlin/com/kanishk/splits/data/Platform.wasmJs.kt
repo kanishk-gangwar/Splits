@@ -41,6 +41,8 @@ actual fun openUrl(url: String) = jsOpenUrl(url)
 actual fun appVersionName(): String = GeneratedWebConfig.VERSION_NAME
 
 /** `crypto.getRandomValues` is the browser's CSPRNG; see the expect declaration for why. */
+actual val isComposeWeb: Boolean = true
+
 actual fun secureRandomBytes(count: Int): ByteArray {
     require(count > 0) { "count must be positive" }
     val source = jsRandomBytes(count)

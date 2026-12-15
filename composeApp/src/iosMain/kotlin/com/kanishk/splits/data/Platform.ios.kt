@@ -78,6 +78,8 @@ actual fun appVersionName(): String =
  * a silently weak id here would undo the whole server security model, so a failure throws
  * rather than falling back to anything.
  */
+actual val isComposeWeb: Boolean = false
+
 @OptIn(ExperimentalForeignApi::class)
 actual fun secureRandomBytes(count: Int): ByteArray {
     require(count > 0) { "count must be positive" }

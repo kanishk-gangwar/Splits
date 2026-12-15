@@ -10,11 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -51,7 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.model.SupportedCurrencies
 import com.kanishk.splits.ui.components.Avatar
@@ -59,6 +54,7 @@ import com.kanishk.splits.ui.components.SectionLabel
 import com.kanishk.splits.ui.components.SplitsCard
 import com.kanishk.splits.ui.components.SplitsTopBar
 import com.kanishk.splits.ui.components.VSpace
+import com.kanishk.splits.ui.components.keyboardAndNavigationPadding
 import com.kanishk.splits.ui.theme.GroupEmojis
 import com.kanishk.splits.ui.theme.avatarColor
 import kotlinx.coroutines.launch
@@ -71,7 +67,7 @@ fun CreateGroupScreen(
 ) {
     val repository = LocalRepository.current
     val scope = rememberCoroutineScope()
-    val savedName by repository.observeDisplayName().collectAsStateWithLifecycle("")
+    val savedName by repository.observeDisplayName().collectAsStateInApp("")
 
     var groupName by remember { mutableStateOf("") }
     var emoji by remember { mutableStateOf(GroupEmojis.first()) }
@@ -105,7 +101,7 @@ fun CreateGroupScreen(
                     .background(MaterialTheme.colorScheme.background)
                     // The IME inset already covers the navigation bar; padding for both would
                     // float the button a nav-bar's height above the keyboard.
-                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    .keyboardAndNavigationPadding()
                     .padding(16.dp),
             ) {
                 Button(

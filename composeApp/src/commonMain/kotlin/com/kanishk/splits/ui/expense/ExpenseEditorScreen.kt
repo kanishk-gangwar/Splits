@@ -10,11 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,7 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.model.BuiltInCategories
 import com.kanishk.splits.model.Expense
@@ -87,6 +82,7 @@ import com.kanishk.splits.ui.components.SegmentedControl
 import com.kanishk.splits.ui.components.SplitsCard
 import com.kanishk.splits.ui.components.SplitsTopBar
 import com.kanishk.splits.ui.components.VSpace
+import com.kanishk.splits.ui.components.keyboardAndNavigationPadding
 import com.kanishk.splits.ui.theme.categoryTint
 import kotlinx.coroutines.launch
 
@@ -99,7 +95,7 @@ fun ExpenseEditorScreen(
 ) {
     val repository = LocalRepository.current
     val scope = rememberCoroutineScope()
-    val detail by repository.observeGroupDetail(route.groupId).collectAsStateWithLifecycle(null)
+    val detail by repository.observeGroupDetail(route.groupId).collectAsStateInApp(null)
 
     val editing = route.expenseId != null
     var loaded by remember { mutableStateOf(!editing) }
@@ -339,7 +335,7 @@ fun ExpenseEditorScreen(
                     // One combined inset, not two. The IME inset already spans the navigation
                     // bar, so padding for both lifted the button a nav-bar's height too high —
                     // which is what put it on top of the amount field.
-                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    .keyboardAndNavigationPadding()
                     .padding(16.dp),
             ) {
                 Button(

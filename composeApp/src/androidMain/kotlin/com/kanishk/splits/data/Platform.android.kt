@@ -86,5 +86,7 @@ actual fun appVersionName(): String =
  */
 private val secureRandom = SecureRandom()
 
+actual val isComposeWeb: Boolean = false
+
 actual fun secureRandomBytes(count: Int): ByteArray =
     ByteArray(count).also { secureRandom.nextBytes(it) }

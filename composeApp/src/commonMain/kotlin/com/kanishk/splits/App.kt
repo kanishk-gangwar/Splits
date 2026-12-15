@@ -23,7 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -68,7 +68,7 @@ fun App() {
     val repository = remember { SplitsRepository(SplitsDatabase(createSqlDriver())) }
     val syncEngine = remember { SyncEngine(repository) }
     val scope = rememberCoroutineScope()
-    val themePref by repository.observeThemeMode().collectAsStateWithLifecycle("system")
+    val themePref by repository.observeThemeMode().collectAsStateInApp("system")
 
     LaunchedEffect(Unit) { requestNotificationPermission() }
 
@@ -249,7 +249,7 @@ private fun SplitsNavHost() {
 /** A link tapped outside the app drops the user straight onto the "who are you?" screen. */
 @Composable
 private fun HandlePendingInvites(navController: NavHostController) {
-    val pending by DeepLinks.pendingInvite.collectAsStateWithLifecycle()
+    val pending by DeepLinks.pendingInvite.collectAsStateInApp(null)
     LaunchedEffect(pending) {
         val code = pending ?: return@LaunchedEffect
         DeepLinks.consume()

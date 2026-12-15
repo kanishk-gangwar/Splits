@@ -48,7 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.LocalSyncEngine
 import com.kanishk.splits.appShareMessage
@@ -81,7 +81,7 @@ fun GroupsScreen(
     val repository = LocalRepository.current
     val syncEngine = LocalSyncEngine.current
     val scope = rememberCoroutineScope()
-    val cards by repository.observeGroupCards().collectAsStateWithLifecycle(emptyList())
+    val cards by repository.observeGroupCards().collectAsStateInApp(emptyList())
 
     var showArchived by remember { mutableStateOf(false) }
     var sheetTarget by remember { mutableStateOf<GroupCard?>(null) }

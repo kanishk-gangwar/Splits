@@ -106,15 +106,15 @@ private class JsonStatement(size: Int) : SqlPreparedStatement {
     }
 
     override fun bindLong(index: Int, long: Long?) {
-        values[index] = JsonPrimitive(long)
+        values[index] = if (long == null) JsonNull else JsonPrimitive(long)
     }
 
     override fun bindDouble(index: Int, double: Double?) {
-        values[index] = JsonPrimitive(double)
+        values[index] = if (double == null) JsonNull else JsonPrimitive(double)
     }
 
     override fun bindString(index: Int, string: String?) {
-        values[index] = JsonPrimitive(string)
+        values[index] = if (string == null) JsonNull else JsonPrimitive(string)
     }
 
     override fun bindBoolean(index: Int, boolean: Boolean?) {

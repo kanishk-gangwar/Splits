@@ -2,6 +2,7 @@ package com.kanishk.splits.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,8 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalSyncEngine
+import com.kanishk.splits.data.isComposeWeb
 import com.kanishk.splits.data.sync.SyncStatus
 import kotlinx.coroutines.launch
 
@@ -47,25 +49,31 @@ fun SyncRefreshBox(
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
 
-    PullToRefreshBox(
-        isRefreshing = refreshing,
-        onRefresh = {
-            scope.launch {
-                refreshing = true
-                syncEngine.syncNow()
-                refreshing = false
-            }
-        },
-        modifier = modifier,
-        content = content,
-    )
+    if (isComposeWeb) {
+        // PullToRefreshBox gives LazyColumn an unbounded max height on Wasm/Skia and crashes with
+        // Size(… x 2147483647) is out of range. Sync still runs on launch and on the foreground timer.
+        Box(modifier = modifier, content = content)
+    } else {
+        PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = {
+                scope.launch {
+                    refreshing = true
+                    syncEngine.syncNow()
+                    refreshing = false
+                }
+            },
+            modifier = modifier,
+            content = content,
+        )
+    }
 }
 
 /** Surfaces a failed sync without stealing the screen — local data is still perfectly usable. */
 @Composable
 fun SyncFailureStrip(modifier: Modifier = Modifier) {
     val syncEngine = LocalSyncEngine.current
-    val status by syncEngine.status.collectAsStateWithLifecycle()
+    val status by syncEngine.status.collectAsStateInApp(syncEngine.status.value)
     val failed = status as? SyncStatus.Failed
 
     AnimatedVisibility(visible = failed != null, modifier = modifier) {
@@ -97,6 +105,6 @@ fun SyncFailureStrip(modifier: Modifier = Modifier) {
 @Composable
 fun rememberSyncing(): Boolean {
     val syncEngine = LocalSyncEngine.current
-    val status by syncEngine.status.collectAsStateWithLifecycle()
+    val status by syncEngine.status.collectAsStateInApp(syncEngine.status.value)
     return status is SyncStatus.Syncing
 }

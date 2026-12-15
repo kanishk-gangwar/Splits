@@ -32,6 +32,7 @@ fun main() {
         // sql.js and the saved database load asynchronously; the driver itself is synchronous,
         // so everything has to be in place before the first composition touches the repository.
         initSqlite().await<JsAny?>()
+        awaitViewportReady().await<JsAny?>()
 
         // An invite opened as /app/#CODE (the join page's iPhone button). Handed over the same
         // way Android hands over a splits:// link, then dropped from the address bar so a
@@ -50,7 +51,9 @@ fun main() {
                 val load = launch {
                     runCatching {
                         val bytes = fetchBytes(EMOJI_FONT_URL)
-                        resolver.preload(FontFamily(Font("NotoColorEmoji", bytes)))
+                        if (looksLikeCompleteTtf(bytes)) {
+                            resolver.preload(FontFamily(Font("NotoColorEmoji", bytes)))
+                        }
                     }.onFailure { println("Emoji font not loaded: $it") }
                 }
                 withTimeoutOrNull(EMOJI_WAIT_MS) { load.join() }
@@ -70,17 +73,51 @@ private suspend fun fetchBytes(url: String): ByteArray {
 
 private fun jsFetchBytes(url: String): Promise<JsAny> = js(
     "fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })" +
-        ".then(function (b) { return new Int8Array(b); })"
+        ".then(function (b) { return new Uint8Array(b); })"
 )
+
+private fun awaitViewportReady(): Promise<JsAny?> = js(
+    """(function () {
+    return new Promise(function (resolve) {
+        var done = false;
+        function finish() { if (!done) { done = true; resolve(0); } }
+        function ok() {
+            var el = document.getElementById('app');
+            if (!el) return false;
+            var w = el.clientWidth, h = el.clientHeight;
+            return w > 0 && h > 0 && w < 100000 && h < 100000;
+        }
+        function step() { if (ok()) finish(); else requestAnimationFrame(step); }
+        step();
+        setTimeout(finish, 2000);
+    });
+})()"""
+)
+
+/** Rejects an error page or a cut-off download before Skia tries to decode it. */
+private fun looksLikeCompleteTtf(bytes: ByteArray): Boolean {
+    if (bytes.size < 1_000_000) return false
+    val ttf = bytes[0] == 0x00.toByte() && bytes[1] == 0x01.toByte() &&
+        bytes[2] == 0x00.toByte() && bytes[3] == 0x00.toByte()
+    val otf = bytes[0] == 0x4F.toByte() && bytes[1] == 0x54.toByte() &&
+        bytes[2] == 0x54.toByte() && bytes[3] == 0x4F.toByte()
+    return ttf || otf
+}
 
 private fun jsLength(array: JsAny): Int = js("array.length")
 
 private fun jsByteAt(array: JsAny, index: Int): Int = js("array[index]")
 
-private fun takeInviteFromHash(): String? = js(
+private fun takeInviteFromHash(): String? {
+    // Returning null from inside `js()` hits Kotlin/Wasm's "Can't wrap null" on Safari — use ''.
+    val raw = takeInviteFromHashJs()
+    return raw.takeIf { it.isNotEmpty() }
+}
+
+private fun takeInviteFromHashJs(): String = js(
     """(function () {
     var code = location.hash.replace(/^#/, '');
-    if (!code) return null;
+    if (!code) return '';
     history.replaceState(null, '', location.pathname + location.search);
     return code;
 })()"""

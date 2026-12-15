@@ -52,7 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kanishk.splits.ui.collectAsStateInApp
 import com.kanishk.splits.LocalRepository
 import com.kanishk.splits.model.Expense
 import com.kanishk.splits.model.GroupDetail
@@ -101,7 +101,7 @@ fun GroupScreen(
 ) {
     val repository = LocalRepository.current
     val scope = rememberCoroutineScope()
-    val detail by repository.observeGroupDetail(groupId).collectAsStateWithLifecycle(null)
+    val detail by repository.observeGroupDetail(groupId).collectAsStateInApp(null)
 
     var tab by remember { mutableStateOf(0) }
     var showInvite by remember { mutableStateOf(false) }

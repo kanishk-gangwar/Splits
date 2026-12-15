@@ -91,6 +91,7 @@
 
     // Returns the rows as a JSON array of arrays, in column order.
     query: function (sql, paramsJson) {
+      if (!db) throw new Error('Database is not ready yet');
       var stmt = db.prepare(sql);
       try {
         bind(stmt, paramsJson);
@@ -104,6 +105,7 @@
 
     // Returns the number of rows changed.
     run: function (sql, paramsJson) {
+      if (!db) throw new Error('Database is not ready yet');
       var stmt = db.prepare(sql);
       try {
         bind(stmt, paramsJson);
